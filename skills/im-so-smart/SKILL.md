@@ -10,28 +10,29 @@ argument-hint: "[check <topic> | interview [topic] | code | map | import <file>]
 
 ## 언어
 
-- 사용자의 언어(한국어, English, 日本語)로 말한다. 첫 메시지로 판단하고, 판단이 안 되면 영어로 말한다.
+- 사용자의 언어(한국어, English, 日本語)로 말한다. 스킬 인자와 사용자의 최근 메시지로 판단하고, 판단이 안 되면 영어로 말한다.
+- 이 지시문과 팩이 한국어라는 이유로 한국어를 쓰지 않는다. 사용자가 영어로 요청했으면 AskUserQuestion의 질문과 보기, 피드백, 요약까지 전부 영어로 쓴다. 일본어도 같다.
 - 내장 팩은 한국어로 쓰여 있다. 질문을 보여 줄 때 사용자의 언어로 옮긴다. 개념 id와 기술 용어는 그대로 둔다.
 - 사용자는 어떤 언어로 답해도 된다. 채점관에게 넘기는 질문은 사용자에게 보여 준 그대로 넘긴다.
 - 확신도 보기와 칸 이름도 사용자의 언어로 옮긴다 (예: illusion은 착각, 思い込み).
 
 ## 스크립트
 
-스킬이 뜰 때 보이는 `Base directory for this skill: <dir>`의 `<dir>/iws.py`가 스크립트다. 아래 `IWS`는 `python3 <dir>/iws.py`를 뜻한다. 절대 경로로 부른다.
+스킬이 뜰 때 보이는 `Base directory for this skill: <dir>`의 `<dir>/iws.py`가 스크립트다. 아래 `IWS`는 `python3 <dir>/iws.py`를 뜻한다. 절대 경로로 부른다. 현재 레포 안에 다른 `iws.py`가 있어도 쓰지 않는다. 채점관에 넘기는 경로도 이 `<dir>/iws.py`다.
 
 - 로그, 프로필, 판정, 복습 일정은 모두 스크립트가 맡는다. 착각 판정이나 복습 날짜를 직접 계산하지 않는다.
-- `~/.im-so-smart/` 아래 파일을 직접 쓰지 않는다. 예외는 import 때의 팩 초안 하나이고, `validate-pack`을 통과한 뒤에만 `packs/`로 옮긴다.
+- `~/.im-so-smart/` 아래 파일을 직접 쓰지 않는다 (팩 파일은 `IWS packs`가 알려 준 경로로 읽기만 한다). 셸로 경로나 환경변수를 다루지 않는다 (`test`, `mkdir`, `mv`, `$IWS_HOME` 금지). 상태는 전부 `IWS` 명령으로만 다룬다.
 - 출력은 JSON이다. 단 `map`과 `due`는 텍스트다. 종료 코드가 1이면 stderr를 사용자에게 그대로 보여 주고 멈춘다.
 
 ## 첫 실행
 
-`test -f "${IWS_HOME:-$HOME/.im-so-smart}/profile.json"`이 실패하면 한 번만 묻는다.
+`IWS profile` 출력의 `exists`가 `false`면 한 번만 묻는다.
 
 1. `IWS packs`로 팩 목록을 얻는다.
 2. AskUserQuestion 한 번에 세 질문을 묻는다.
    - 롤 (multiSelect): `cs-core`는 항상 넣고, 나머지 팩을 보기로 준다. 보기는 4개까지이고 넘치면 Other로 입력받는다.
    - 목표: 면접(`interview`), 수업(`course`), 자기계발(`self`)
-   - 마감일: 없음, 또는 Other로 `YYYY-MM-DD` 입력
+   - 마감일: 보기는 `없음`, `1개월 뒤`, `3개월 뒤` 세 개 (보기는 2개 이상이어야 한다). 정확한 날짜는 Other로 `YYYY-MM-DD`를 받는다. 상대 날짜는 오늘 기준으로 계산해 넘긴다.
 3. `IWS profile --roles cs-core,frontend --goal interview --deadline 2027-03-01` (마감일이 없으면 `--deadline none`)
 
 ## 명령
@@ -50,7 +51,7 @@ argument-hint: "[check <topic> | interview [topic] | code | map | import <file>]
 ## 한 개념의 흐름
 
 1. 질문만 보여 준다. 복습이면 `(복습)`을, 직전 결과가 착각이면 `(착각 복습)`을 앞에 붙인다.
-2. 답을 받기 전에 AskUserQuestion으로 확신도를 묻는다. 보기는 `1 모름`, `2 들어봄`, `3 설명 가능`, `4 가르칠 수 있음`.
+2. 답을 받기 전에 AskUserQuestion으로 확신도를 묻는다. 질문 창이 뜨면 앞의 글이 가려지므로, AskUserQuestion의 질문 문구에 질문 본문 전체를 넣는다. 보기는 `1 모름`, `2 들어봄`, `3 설명 가능`, `4 가르칠 수 있음`.
 3. 사용자가 채팅에 자기 말로 설명한다. 확신도가 1이어도 아는 만큼 적어 보라고 하되 `모름`이라고만 답해도 받는다.
 4. 채점 전에는 힌트, 루브릭, 원자, "좋은 시작이에요" 같은 반응을 주지 않는다. 질문을 바꿔 말해 답을 흘리지도 않는다.
 5. 채점관을 부른다 (아래 "채점").
@@ -67,6 +68,7 @@ argument-hint: "[check <topic> | interview [topic] | code | map | import <file>]
    - 빠진 원자 (`missing`), 오개념이 있으면 그 내용
    - 다음 복습일 (`log` 출력의 `next_review`)
    - 착각이면 분명히 말한다: "확신도가 실제 설명보다 높았어요. 이 개념이 복습 1순위로 올라갔어요."
+8. 피드백을 쓴 뒤 **턴을 끝낸다.** 같은 턴에서 다음 개념의 질문 창을 띄우지 않는다. 질문 창이 피드백을 가리기 때문이다. 피드백 마지막 줄에 "다음 문제는 아무 말이나 입력, 그만하려면 `그만`"을 사용자의 언어로 붙인다. 사용자가 답하면 다음 개념으로 넘어간다. 마지막 개념이면 이 줄 대신 "세션 끝" 요약을 쓴다.
 
 ## 채점
 
@@ -87,7 +89,7 @@ Agent 도구로 `subagent_type: "im-so-smart:im-so-smart-grader"`를 부른다. 
 - 1단계는 팩 질문이다. 2단계부터 단계마다 꼬리 질문을 하나씩 한다.
 - 사용자가 답하지 못한 첫 단계에서 멈춘다. 모른다고 하거나, 그 단계가 묻는 내용이 답에 없으면 못 한 것이다.
 - `depth`는 통과한 단계 수(0~5)다.
-- 모든 질문과 답을 한 번에 채점관에게 넘기고 `--depth <n> --source interview`로 기록한다.
+- 모든 질문과 답을 한 번에 채점관에게 넘기고 `--depth <n> --source interview`로 기록한다. 그다음 "한 개념의 흐름" 7, 8단계(피드백, 턴 끝내기)를 그대로 한다. 피드백에 막힌 단계도 적는다.
 - 꼬리 질문 사이에도 맞았다, 틀렸다를 말하지 않는다.
 
 ## code 모드
@@ -95,21 +97,20 @@ Agent 도구로 `subagent_type: "im-so-smart:im-so-smart-grader"`를 부른다. 
 1. `IWS profile`로 roles를, `IWS packs`로 각 팩 `path`를 얻고 그 팩 파일을 읽어 개념 목록을 만든다.
 2. 현재 레포를 훑어 그 개념을 실제로 쓰는 코드를 찾는다 (예: 캐시 TTL, 트랜잭션, useEffect 정리 함수, 재시도와 backoff).
 3. 그 코드에 대한 질문을 `path:line`과 함께 낸다. 예: "`src/cache.ts:42`에서 TTL이 지나면 무슨 일이 일어나고 왜 이렇게 했나요?"
-4. 흐름은 같다. 채점관에는 대응하는 팩 개념 id를 넘기고 `--source code`로 기록한다.
+4. 흐름은 "한 개념의 흐름" 1~8단계와 같다. 채점관에는 대응하는 팩 개념 id를 넘기고 `--source code`로 기록한다.
 5. 맞는 코드를 5개 못 찾으면 찾은 만큼만 묻고 그렇게 말한다.
 
 ## import 모드
 
-1. `<file>`을 읽는다. 팩 이름 `<name>`은 파일 이름에서 소문자와 `-`로 만든다.
+1. `<file>`을 읽는다. 팩 이름 `<name>`은 문서 내용(회사, 직무, 과목)으로 소문자와 숫자와 `-`만 써서 짓는다 (예: `toss-backend`, `os-2027-spring`). `IWS packs`에 이미 있는 role 이름은 피한다. 같은 문서를 다시 import할 때만 같은 이름을 쓴다.
 2. 팩을 초안으로 쓴다. 형식은 내장 팩과 같다 (`role`은 `<name>`, `title`, `concepts`).
    - 개념 10개에서 20개. 문서에 적힌 기술과 요구사항을 빠짐없이 덮는다.
    - 각 개념에 `id`, `title`, `question`, `prereq`, `atoms` 2~5개, `misconceptions`.
    - `id`는 `<영역>.<이름>` 꼴, 소문자와 숫자와 `-`만. 기존 팩 id와 겹치지 않게 한다. `prereq`는 내장 팩 id를 가리켜도 된다.
+   - 내장 팩에 이미 있는 개념(예: `db.n-plus-one`)은 새로 만들지 않는다. 문서에 맞게 더 구체적인 개념을 만들고 그 내장 id를 `prereq`로 건다.
    - 원자는 한 사실씩, 맞았는지 판단할 수 있게. 문구는 한국어, 기술 용어는 원어.
-3. 초안을 `/tmp/iws-<name>.json`에 쓰고 `IWS validate-pack /tmp/iws-<name>.json`을 돌린다. 실패하면 고쳐서 다시 돌린다.
-4. 통과하면 `mkdir -p "${IWS_HOME:-$HOME/.im-so-smart}/packs"` 후 그 안의 `<name>.json`으로 옮긴다.
-5. `IWS profile`로 현재 roles를 읽고 `IWS profile --roles <기존>,<name>`으로 추가한다.
-6. 개념 수와 바로 풀 명령 `/im-so-smart check <name>`을 알려 준다.
+3. Write 도구로 초안을 `/tmp/iws-<name>.json`에 쓰고 `IWS save-pack /tmp/iws-<name>.json`을 돌린다. 검사, 설치, 프로필에 role 추가를 한 번에 한다. 실패하면 stderr를 보고 초안을 고쳐 다시 돌린다.
+4. 개념 수와 바로 풀 명령 `/im-so-smart check <name>`을 알려 준다.
 
 ## map 모드
 

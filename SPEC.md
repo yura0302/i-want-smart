@@ -109,14 +109,15 @@ packs/<name>.json   # import로 만든 사용자 팩
 
 | 명령 | 하는 일 |
 | --- | --- |
-| `next [--topic T] [--n 5]` | 복습할 개념(밀린 것)을 먼저, 모자라면 새 개념으로 채워 `n`개. `T`는 role 또는 id 접두어(`net`) 또는 제목 부분 일치. 없으면 프로필 roles 전체. 새 개념은 prereq를 한 번이라도 시도한 것만, 팩 순서대로. 각 항목: `{"id","title","question","role","reason":"review|new","quadrant"}` (`quadrant`는 새 개념이면 `null`) |
+| `next [--topic T] [--n 5]` | 복습할 개념(밀린 것)을 먼저, 모자라면 새 개념으로 채워 `n`개. `T`는 role 또는 id 접두어(`net`) 또는 제목 부분 일치. 없으면 프로필 roles 전체. 새 개념은 팩 순서대로. 범위 안의 prereq가 아직 안 나왔으면 그 개념은 다음 묶음으로 미룬다. 범위 밖 prereq는 막지 않는다. 각 항목: `{"id","title","question","role","reason":"review|new","quadrant"}` (`quadrant`는 새 개념이면 `null`) |
 | `rubric <id>` | 개념 전체 JSON (atoms, misconceptions 포함). 채점관이 읽는다 |
 | `log --concept ID --confidence N --grade JSON [--depth D] [--source S]` | `--grade`는 채점관 출력 `{"atoms_hit":[...],"missing":[...],"misconception":null}`. 검증 후 한 줄 추가. 출력 `{"quadrant","score","next_review"}` |
 | `map [--topic T]` | role별 4칸 개수, 착각 개념 목록, 오늘 복습 수. 텍스트 |
 | `due` | 한 줄. 예: `im-so-smart: 오늘 복습 3개 (착각 1개). /im-so-smart` 로그가 없거나 0개면 아무것도 출력하지 않음 |
-| `profile [--roles a,b] [--goal G] [--deadline YYYY-MM-DD|none]` | 인자가 있으면 갱신, 출력은 현재 프로필 |
+| `profile [--roles a,b] [--goal G] [--deadline YYYY-MM-DD|none]` | 인자가 있으면 갱신, 출력은 현재 프로필과 `exists`(프로필 파일이 저장돼 있는지) |
 | `packs` | 팩 목록 (내장 + 사용자). `[{"role","title","count","path"}]` |
 | `validate-pack <file>` | 팩 형식 검사. 통과하면 `{"ok":true,"count":N}`. 사용자 팩 import 후 저장 전에 쓴다 |
+| `save-pack <file>` | `validate-pack`과 같은 검사 후 `$IWS_HOME/packs/<role>.json`으로 설치하고 프로필 roles에 role을 추가. 같은 role이면 교체. 출력 `{"ok","role","count","path"}` |
 
 경계 검증: 팩을 읽을 때, `log` 입력을 받을 때 형식을 검사한다. 그 안쪽 코드는 검증된 값을 믿는다. 알 수 없는 개념 id로 `log`하면 실패한다. `atoms_hit`과 `missing`의 합집합 크기가 `atoms_total`이다 (채점관은 원자 하나하나를 둘 중 하나에 넣는다).
 

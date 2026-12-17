@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/im-so-smart/iws.py\" due --hook"
+            "command": "for p in python3 /usr/bin/python3 /opt/homebrew/bin/python3; do \"$p\" -c '' 2>/dev/null && exec \"$p\" \"${CLAUDE_PLUGIN_ROOT}/skills/im-so-smart/iws.py\" due --hook; done; exit 0"
           }
         ]
       }

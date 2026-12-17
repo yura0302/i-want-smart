@@ -150,7 +150,7 @@ i-want-smart/
 ## 개발
 
 ```bash
-python3 -m unittest discover tests   # 규칙 테스트 13개
+python3 -m unittest discover tests   # 규칙 테스트
 python3 eval/run_grader.py           # 라벨 답안 12개로 채점관 정확도 측정 (claude CLI 필요)
 claude plugin validate .
 ```

@@ -13,6 +13,7 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ID_RE = re.compile(r"^[a-z0-9-]+\.[a-z0-9-]+$")
+ROLE_RE = re.compile(r"^[a-z0-9-]+$")
 PASS_SCORE = 0.7
 CONFIDENT = 3
 # (confidence >= CONFIDENT, score >= PASS_SCORE) -> quadrant
@@ -82,6 +83,8 @@ def pack_errors(raw, where):
     if not isinstance(raw, dict):
         return [f"{where}: 최상위가 객체가 아님"]
     errs = [f"{where}: {k}가 비었음" for k in ("role", "title") if not _str(raw.get(k))]
+    if _str(raw.get("role")) and not ROLE_RE.match(raw["role"]):
+        errs.append(f"{where}: role은 소문자, 숫자, - 만: {raw['role']!r}")
     concepts = raw.get("concepts")
     if not isinstance(concepts, list) or not concepts:
         return errs + [f"{where}: concepts가 비었거나 목록이 아님"]
@@ -224,7 +227,14 @@ def due_reviews(concepts, histories, ids, deadline, today):
 
 
 def new_concepts(concepts, histories, ids):
-    return [cid for cid in ids if cid not in histories and all(p in histories for p in concepts[cid]["prereq"])]
+    # A prereq counts once it was attempted, is asked earlier in this batch, or lies outside the scope.
+    # Prereqs order questions inside the scope; they never lock a concept out of it.
+    scope, picked = set(ids), []
+    for cid in ids:
+        if cid not in histories and all(p in histories or p in picked or p not in scope
+                                        for p in concepts[cid]["prereq"]):
+            picked.append(cid)
+    return picked
 
 
 class State:
@@ -336,7 +346,8 @@ def cmd_due(args):
     if not due:
         return
     illusions = sum(1 for _, q in due if q == "illusion")
-    line = f"im-so-smart: {len(due)} due today ({illusions} illusion). /im-so-smart"
+    note = f" ({illusions} illusion)" if illusions else ""
+    line = f"im-so-smart: {len(due)} due today{note}. /im-so-smart"
     if args.hook:
         # SessionStart plain stdout only reaches Claude; systemMessage is what the user sees.
         out({"systemMessage": line,
@@ -360,7 +371,7 @@ def cmd_profile(args):
         p["deadline"] = None if args.deadline == "none" else parse_date(args.deadline, "--deadline").isoformat()
     if (args.roles, args.goal, args.deadline) != (None, None, None):
         write_atomic(home() / "profile.json", json.dumps(p, ensure_ascii=False) + "\n")
-    out(p)
+    out(dict(p, exists=(home() / "profile.json").exists()))
 
 
 def cmd_packs(args):
@@ -369,13 +380,31 @@ def cmd_packs(args):
          for path, raw in packs])
 
 
-def cmd_validate_pack(args):
-    path = Path(args.file).resolve()
+def checked_pack(path, replacing=None):
+    """Read a pack and prove it loads next to the installed ones, so saving it can never break loading."""
     raw = read_pack(path)
-    # Check against the installed packs too, so a saved pack can never break loading.
-    others = [(p, r) for p, r in load_packs()[0] if p.resolve() != path]
+    skip = {path, replacing or path}
+    others = [(p, r) for p, r in load_packs()[0] if p.resolve() not in skip]
     index_concepts(others + [(path, raw)])
+    return raw
+
+
+def cmd_validate_pack(args):
+    raw = checked_pack(Path(args.file).resolve())
     out({"ok": True, "count": len(raw["concepts"])})
+
+
+def cmd_save_pack(args):
+    src = Path(args.file).resolve()
+    dest = (home() / "packs" / (read_pack(src)["role"] + ".json")).resolve()
+    raw = checked_pack(src, replacing=dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    write_atomic(dest, json.dumps(raw, ensure_ascii=False, indent=2) + "\n")
+    p = read_profile()
+    if raw["role"] not in p["roles"]:
+        p["roles"] = p["roles"] + [raw["role"]]
+        write_atomic(home() / "profile.json", json.dumps(p, ensure_ascii=False) + "\n")
+    out({"ok": True, "role": raw["role"], "count": len(raw["concepts"]), "path": str(dest)})
 
 
 class Parser(argparse.ArgumentParser):
@@ -424,6 +453,10 @@ def build_parser():
     s = sub.add_parser("validate-pack")
     s.add_argument("file")
     s.set_defaults(fn=cmd_validate_pack)
+
+    s = sub.add_parser("save-pack")
+    s.add_argument("file")
+    s.set_defaults(fn=cmd_save_pack)
     return p
 
 

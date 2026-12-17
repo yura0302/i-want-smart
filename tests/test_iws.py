@@ -108,10 +108,16 @@ class IwsTest(unittest.TestCase):
                 self.assertEqual(r.returncode, 1)
         self.assertFalse((self.home / "attempts.jsonl").exists())
 
-    def test_new_concepts_gated_by_prereq(self):
-        self.assertEqual(self.next_ids(), [("zz.one", "new", None), ("zz.three", "new", None)])
-        self.log("zz.one", 1, 0)
-        self.assertIn(("zz.two", "new", None), self.next_ids())
+    def test_prereq_earlier_in_the_same_batch_unlocks(self):
+        # A fresh "check" must not stop at the first concept of a prereq chain.
+        self.assertEqual(self.next_ids(), [("zz.one", "new", None), ("zz.two", "new", None), ("zz.three", "new", None)])
+
+    def test_prereq_outside_the_scope_does_not_lock(self):
+        # An imported pack may point at a builtin concept from a role the user never picked.
+        self.assertEqual([i["id"] for i in json.loads(self.run_ok("next", "--topic", "zz.two"))], ["zz.two"])
+
+    def test_prereq_inside_the_scope_comes_first(self):
+        self.assertEqual([i["id"] for i in json.loads(self.run_ok("next", "--n", "1"))], ["zz.one"])
 
     def test_due_silent_on_empty_log_and_counts_after(self):
         self.assertEqual(self.run_ok("due"), "")
@@ -121,6 +127,10 @@ class IwsTest(unittest.TestCase):
         hook = json.loads(self.run_ok("due", "--hook"))
         self.assertIn("1 due today", hook["systemMessage"])
         self.assertEqual(hook["hookSpecificOutput"]["hookEventName"], "SessionStart")
+
+    def test_due_leaves_out_a_zero_illusion_count(self):
+        self.log("zz.one", 1, 0)  # unknown, due tomorrow
+        self.assertEqual(self.run_ok("due", day=DAY0 + timedelta(1)).strip(), "im-so-smart: 1 due today. /im-so-smart")
 
     def test_validate_pack(self):
         one_atom = json.loads(json.dumps(FIXTURE))
@@ -135,6 +145,44 @@ class IwsTest(unittest.TestCase):
         bad = self.tmp / "bad.json"
         bad.write_text(json.dumps(one_atom), encoding="utf-8")
         self.assertEqual(self.cli("validate-pack", str(bad)).returncode, 1)
+
+    def test_profile_reports_whether_it_was_saved(self):
+        self.assertTrue(json.loads(self.run_ok("profile"))["exists"])
+        (self.home / "profile.json").unlink()
+        fresh = json.loads(self.run_ok("profile"))
+        self.assertFalse(fresh["exists"])
+        self.assertFalse((self.home / "profile.json").exists())
+        self.assertTrue(json.loads(self.run_ok("profile", "--goal", "self"))["exists"])
+        self.assertNotIn("exists", json.loads((self.home / "profile.json").read_text()))
+
+    def test_save_pack_installs_and_adds_role(self):
+        pack = dict(FIXTURE, role="jd-backend", title="JD", concepts=[
+            dict(c, id="jd." + c["id"].split(".")[1], prereq=[]) for c in FIXTURE["concepts"]])
+        draft = self.tmp / "draft.json"
+        draft.write_text(json.dumps(pack), encoding="utf-8")
+        saved = json.loads(self.run_ok("save-pack", str(draft)))
+        self.assertEqual((saved["role"], saved["count"]), ("jd-backend", 3))
+        self.assertTrue((self.home / "packs" / "jd-backend.json").exists())
+        self.assertEqual(json.loads(self.run_ok("profile"))["roles"], ["zz", "jd-backend"])
+        # Saving the same pack again replaces it instead of failing on its own ids.
+        self.run_ok("save-pack", str(draft))
+        self.assertEqual(json.loads(self.run_ok("profile"))["roles"], ["zz", "jd-backend"])
+
+    def test_save_pack_rejects_a_bad_pack_and_writes_nothing(self):
+        bad = dict(FIXTURE, role="bad", concepts=[dict(FIXTURE["concepts"][0], id="bad.one", atoms=["only"])])
+        draft = self.tmp / "bad.json"
+        draft.write_text(json.dumps(bad), encoding="utf-8")
+        self.assertEqual(self.cli("save-pack", str(draft)).returncode, 1)
+        self.assertFalse((self.home / "packs" / "bad.json").exists())
+        self.assertEqual(json.loads(self.run_ok("profile"))["roles"], ["zz"])
+
+    def test_save_pack_rejects_a_role_that_is_not_a_plain_name(self):
+        evil = dict(FIXTURE, role="../escape", concepts=[dict(c, id="ev." + c["id"].split(".")[1], prereq=[])
+                                                        for c in FIXTURE["concepts"]])
+        draft = self.tmp / "evil.json"
+        draft.write_text(json.dumps(evil), encoding="utf-8")
+        self.assertEqual(self.cli("save-pack", str(draft)).returncode, 1)
+        self.assertFalse((self.home / "escape.json").exists())
 
     def test_duplicate_id_across_packs_is_load_error(self):
         dup = dict(FIXTURE, role="other", concepts=[FIXTURE["concepts"][0]])

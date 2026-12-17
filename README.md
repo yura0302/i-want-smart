@@ -150,7 +150,7 @@ the design lives in [`SPEC.md`](./SPEC.md). the plan and the competitor survey l
 ## develop
 
 ```bash
-python3 -m unittest discover tests   # 13 rule tests
+python3 -m unittest discover tests   # rule tests
 python3 eval/run_grader.py           # grader accuracy on 12 labeled answers (needs the claude cli)
 claude plugin validate .
 ```
