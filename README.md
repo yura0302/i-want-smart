@@ -76,7 +76,7 @@ five questions a day, due reviews first. this alone gets you most of the value.
 | --- | --- |
 | `/im-so-smart` | today's reviews plus new questions, five total. |
 | `/im-so-smart check react` | a quick check on one topic. a role, an id prefix (`net`, `db`), or part of a title. |
-| `/im-so-smart interview` | a mock interview that climbs a depth ladder: what, how, why, tradeoffs, edge cases. it records **the step where you got stuck**. |
+| `/im-so-smart interview` | a mock interview that climbs a depth ladder: what, how, why, tradeoffs, edge cases. it records **the step where you got stuck**, and stalling before "how" counts as not knowing it, even if your first answer was perfect. |
 | `/im-so-smart code` | questions about the repo you have open. "what happens at `src/cache.ts:42` when the ttl expires, and why did you write it that way?" |
 | `/im-so-smart import jd.md` | turns a job posting or a syllabus into a concept pack. a question set for the company you're applying to. |
 | `/im-so-smart map` | your knowledge map: the four buckets per role, and every illusion. |

@@ -16,7 +16,8 @@ ID_RE = re.compile(r"^[a-z0-9-]+\.[a-z0-9-]+$")
 ROLE_RE = re.compile(r"^[a-z0-9-]+$")
 PASS_SCORE = 0.7
 CONFIDENT = 3
-# (confidence >= CONFIDENT, score >= PASS_SCORE) -> quadrant
+MIN_DEPTH = 2  # interview: must get past "what" and "how" to pass
+# (confidence >= CONFIDENT, passed) -> quadrant
 QUADRANT = {
     (True, True): "known",
     (True, False): "illusion",
@@ -182,8 +183,9 @@ def deadline_of(profile):
 
 # ---------- rules (pure) ----------
 
-def quadrant(confidence, score):
-    return QUADRANT[(confidence >= CONFIDENT, score >= PASS_SCORE)]
+def quadrant(confidence, score, depth=None):
+    passed = score >= PASS_SCORE and (depth is None or depth >= MIN_DEPTH)
+    return QUADRANT[(confidence >= CONFIDENT, passed)]
 
 
 def next_review(history, deadline):
@@ -316,7 +318,7 @@ def cmd_log(args):
         "misconception": mis,
         "depth": args.depth,
         "source": args.source,
-        "quadrant": quadrant(args.confidence, score),
+        "quadrant": quadrant(args.confidence, score, args.depth),
     }
     history = history_by_concept(read_attempts()).get(args.concept, []) + [record]
     when = next_review(history, deadline_of(read_profile()))

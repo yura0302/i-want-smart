@@ -83,7 +83,7 @@ packs/<name>.json   # import로 만든 사용자 팩
 
 ## 규칙 (iws.py 한 곳에만 존재)
 
-점수 `score = atoms_hit / atoms_total`.
+점수 `score = atoms_hit / atoms_total`. 통과는 `score >= 0.7`이고, `depth`가 기록된 시도(interview)는 `depth >= 2`도 만족해야 한다. 아래 표의 점수 칸은 이 통과 여부다.
 
 | | score >= 0.7 | score < 0.7 |
 | --- | --- | --- |

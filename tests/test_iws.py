@@ -132,6 +132,16 @@ class IwsTest(unittest.TestCase):
         self.log("zz.one", 1, 0)  # unknown, due tomorrow
         self.assertEqual(self.run_ok("due", day=DAY0 + timedelta(1)).strip(), "im-so-smart: 1 due today. /im-so-smart")
 
+    def test_interview_stalling_before_step_two_does_not_pass(self):
+        def q(confidence, depth):
+            args = ["log", "--concept", "zz.one", "--confidence", str(confidence), "--grade", grade(3)]
+            return json.loads(self.run_ok(*args, *(["--depth", str(depth)] if depth is not None else [])))["quadrant"]
+        self.assertEqual(q(4, 1), "illusion")
+        self.assertEqual(q(4, 2), "known")
+        self.assertEqual(q(4, None), "known")
+        self.assertEqual(q(2, 0), "unknown")
+        self.assertEqual(q(2, 3), "hidden")
+
     def test_validate_pack(self):
         one_atom = json.loads(json.dumps(FIXTURE))
         one_atom["role"] = "yy"
