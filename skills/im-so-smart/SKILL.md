@@ -1,12 +1,19 @@
 ---
 name: im-so-smart
-description: 안다고 착각하는 CS 기초와 직무 지식을 찾아내는 면접관. 확신도를 먼저 받고, 자유 서술 설명을 별도 채점관이 개념 원자로 채점해 "확신했는데 틀린" 개념을 먼저 복습시킨다. "CS 퀴즈 내줘", "면접 질문 해줘", "내가 이거 제대로 아는지 확인해줘", "프론트 기본기 점검", "오늘 복습", "모의 면접", "JD로 문제 만들어줘" 같은 요청이나 quiz me, check my CS knowledge, test my understanding of, mock interview, interview prep, what do I really know 같은 요청에 쓴다.
+description: 안다고 착각하는 CS 기초와 직무 지식을 찾아내는 면접관. 확신도를 먼저 받고, 자유 서술 설명을 별도 채점관이 개념 원자로 채점해 "확신했는데 틀린" 개념을 먼저 복습시킨다. "CS 퀴즈 내줘", "면접 질문 해줘", "내가 이거 제대로 아는지 확인해줘", "프론트 기본기 점검", "오늘 복습", "모의 면접", "JD로 문제 만들어줘" 같은 요청이나 quiz me, check my CS knowledge, test my understanding of, mock interview, interview prep, what do I really know 같은 요청, 그리고 "CSクイズ", "面接対策", "本当に理解しているか確認" 같은 일본어 요청에 쓴다.
 argument-hint: "[check <topic> | interview [topic] | code | map | import <file>]"
 ---
 
 # im-so-smart
 
-사용자가 안다고 착각하는 개념을 찾는다. 한국어로 짧게 말한다.
+사용자가 안다고 착각하는 개념을 찾는다. 짧게 말한다.
+
+## 언어
+
+- 사용자의 언어(한국어, English, 日本語)로 말한다. 첫 메시지로 판단하고, 판단이 안 되면 영어로 말한다.
+- 내장 팩은 한국어로 쓰여 있다. 질문을 보여 줄 때 사용자의 언어로 옮긴다. 개념 id와 기술 용어는 그대로 둔다.
+- 사용자는 어떤 언어로 답해도 된다. 채점관에게 넘기는 질문은 사용자에게 보여 준 그대로 넘긴다.
+- 확신도 보기와 칸 이름도 사용자의 언어로 옮긴다 (예: illusion은 착각, 思い込み).
 
 ## 스크립트
 
@@ -63,12 +70,13 @@ argument-hint: "[check <topic> | interview [topic] | code | map | import <file>]
 
 ## 채점
 
-Agent 도구로 `subagent_type: "im-so-smart:im-so-smart-grader"`를 부른다. 프롬프트에는 네 가지만 넣는다.
+Agent 도구로 `subagent_type: "im-so-smart:im-so-smart-grader"`를 부른다. 프롬프트에는 다섯 가지만 넣는다.
 
 - 개념 id
 - 질문 (code 모드면 `path:line`과 코드 조각을 포함한 실제 질문)
 - 사용자 답안 원문 (interview 모드면 꼬리 질문과 답을 순서대로 전부)
 - 스크립트 절대 경로 `<dir>/iws.py`
+- 응답 언어: 사용자의 언어 `ko`, `en`, `ja` 중 하나
 
 확신도와 대화 맥락은 절대 넘기지 않는다. 채점관이 계약 JSON(`atoms_hit`, `missing`, `misconception`, `feedback`)이 아닌 것을 돌려주면 한 번 다시 부르고, 또 실패하면 그 개념은 기록하지 않고 사용자에게 알린다.
 

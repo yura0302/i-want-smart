@@ -19,7 +19,7 @@ def grade(case):
     concept = json.loads(subprocess.check_output(["python3", str(SCRIPT), "rubric", case["concept"]]))
     prompt = (
         f"개념 id: {case['concept']}\n질문: {concept['question']}\n"
-        f"사용자 답안: {case['answer']}\n스크립트 절대 경로: {SCRIPT}"
+        f"사용자 답안: {case['answer']}\n스크립트 절대 경로: {SCRIPT}\n응답 언어: ko"
     )
     out = subprocess.check_output(
         ["claude", "-p", "--model", "sonnet", "--no-session-persistence",

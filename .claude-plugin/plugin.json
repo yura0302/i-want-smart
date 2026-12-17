@@ -1,7 +1,7 @@
 {
   "name": "im-so-smart",
   "version": "0.1.0",
-  "description": "CS와 직무 기본기를 내가 안다고 믿는 만큼 실제로 설명할 수 있는지, 확신도와 채점된 설명의 차이를 재고 착각부터 복습시킵니다.",
+  "description": "Finds the CS and role fundamentals you only think you know. Asks your confidence first, grades your own-words explanation with a separate examiner, and reviews confident-but-wrong concepts first. English, 한국어, 日本語.",
   "author": {
     "name": "yura0302"
   },

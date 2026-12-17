@@ -324,9 +324,9 @@ def cmd_map(args):
         ids = [cid for cid in s.ids if s.concepts[cid]["role"] == role]
         latest = {cid: s.histories[cid][-1]["quadrant"] for cid in ids if cid in s.histories}
         counts = " / ".join(f"{q} {list(latest.values()).count(q)}" for q in INTERVAL)
-        lines.append(f"[{role}] {counts} / 미시도 {len(ids) - len(latest)}")
-        lines += [f"  착각: {cid} {s.concepts[cid]['title']}" for cid, q in latest.items() if q == "illusion"]
-    lines.append(f"오늘 복습: {len(s.reviews())}개")
+        lines.append(f"[{role}] {counts} / untried {len(ids) - len(latest)}")
+        lines += [f"  illusion: {cid} {s.concepts[cid]['title']}" for cid, q in latest.items() if q == "illusion"]
+    lines.append(f"due today: {len(s.reviews())}")
     print("\n".join(lines))
 
 
@@ -336,7 +336,7 @@ def cmd_due(args):
     if not due:
         return
     illusions = sum(1 for _, q in due if q == "illusion")
-    line = f"im-so-smart: 오늘 복습 {len(due)}개 (착각 {illusions}개). /im-so-smart"
+    line = f"im-so-smart: {len(due)} due today ({illusions} illusion). /im-so-smart"
     if args.hook:
         # SessionStart plain stdout only reaches Claude; systemMessage is what the user sees.
         out({"systemMessage": line,

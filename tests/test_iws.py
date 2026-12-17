@@ -117,9 +117,9 @@ class IwsTest(unittest.TestCase):
         self.assertEqual(self.run_ok("due"), "")
         self.assertEqual(self.run_ok("due", "--hook"), "")
         self.log("zz.one", 4, 0)  # illusion, due now
-        self.assertEqual(self.run_ok("due").strip(), "im-so-smart: 오늘 복습 1개 (착각 1개). /im-so-smart")
+        self.assertEqual(self.run_ok("due").strip(), "im-so-smart: 1 due today (1 illusion). /im-so-smart")
         hook = json.loads(self.run_ok("due", "--hook"))
-        self.assertIn("오늘 복습 1개", hook["systemMessage"])
+        self.assertIn("1 due today", hook["systemMessage"])
         self.assertEqual(hook["hookSpecificOutput"]["hookEventName"], "SessionStart")
 
     def test_validate_pack(self):
