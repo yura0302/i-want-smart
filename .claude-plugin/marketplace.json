@@ -1,0 +1,11 @@
+{
+  "name": "i-want-smart",
+  "owner": { "name": "yura0302" },
+  "plugins": [
+    {
+      "name": "im-so-smart",
+      "source": "./",
+      "description": "안다고 착각하는 CS와 직무 기본기를 찾아내는 메타인지 면접관"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "concept": "net.tcp-handshake",
+    "answer": "클라이언트가 먼저 SYN을 보내면서 자기 초기 시퀀스 번호를 알려 주고, 서버는 SYN-ACK으로 그걸 받았다는 ACK와 자기 초기 시퀀스 번호를 같이 보내요. 마지막으로 클라이언트가 서버 시퀀스 번호를 받았다고 ACK를 보내면 연결이 성립합니다. 2번에서 끝내면 서버는 자기가 보낸 시퀀스 번호를 클라이언트가 제대로 받았는지 확인할 방법이 없어서 3번이 필요해요.",
+    "expected_hit": [
+      "SYN, SYN-ACK, ACK 순서",
+      "양쪽 초기 시퀀스 번호를 서로 확인",
+      "2번이면 서버 쪽 시퀀스 번호 수신을 확인할 수 없음"
+    ],
+    "label": "good"
+  },
+  {
+    "concept": "os.process-thread",
+    "answer": "프로세스는 실행 중인 프로그램이고 OS한테 독립된 메모리 공간을 받습니다. 스레드는 프로세스 안에서 실제로 실행되는 흐름인데, 같은 프로세스의 스레드끼리는 code, data, heap 영역을 공유하고 stack이랑 레지스터만 따로 가져요. 그래서 스레드는 만들 때나 context switch할 때 비용이 적고 메모리를 공유하니까 스레드끼리 통신도 쉬워요. 대신 공유 자원에 동시에 접근하면 race condition이 생겨서 lock 같은 걸로 동기화를 해 줘야 하고, 스레드 하나에서 오류가 나면 프로세스 전체가 죽을 수 있다는 게 위험한 점입니다.",
+    "expected_hit": [
+      "프로세스는 실행 중인 프로그램으로 OS로부터 독립된 메모리 공간을 할당받음",
+      "스레드는 프로세스 안의 실행 단위로 code, data, heap을 공유하고 stack과 레지스터는 각자 가짐",
+      "스레드는 메모리를 공유해 생성과 context switch 비용이 적고 통신이 쉬움",
+      "공유 자원에 동시에 접근하면 race condition이 생기므로 동기화가 필요하고, 한 스레드의 오류가 프로세스 전체를 죽일 수 있음"
+    ],
+    "label": "good"
+  },
+  {
+    "concept": "db.transaction-acid",
+    "answer": "트랜잭션은 계좌 이체처럼 하나로 묶여야 하는 작업 단위예요. Atomicity는 출금이랑 입금이 둘 다 반영되거나 둘 다 취소돼야 한다는 거고, Consistency는 트랜잭션 전후로 잔액이 음수가 되면 안 된다 같은 제약 조건이 계속 지켜져야 한다는 뜻이에요. Isolation은 여러 트랜잭션이 동시에 돌아도 서로의 중간 상태를 보거나 영향을 주지 않게 하는 거고, Durability는 commit이 끝나면 그 뒤에 서버가 꺼져도 결과가 남아 있다는 겁니다.",
+    "expected_hit": [
+      "Atomicity: 트랜잭션 안의 작업이 모두 반영되거나 모두 취소됨",
+      "Consistency: 트랜잭션 전후로 DB가 제약 조건을 만족하는 일관된 상태를 유지함",
+      "Isolation: 동시에 실행되는 트랜잭션이 서로의 중간 결과에 영향을 주지 않음",
+      "Durability: commit된 결과는 장애가 나도 유지됨"
+    ],
+    "label": "good"
+  },
+  {
+    "concept": "ds.hash-table",
+    "answer": "해시 함수로 키를 배열 인덱스로 바꿔서 그 칸에 바로 접근하니까 평균 O(1)이에요. 근데 키가 달라도 인덱스가 같아지는 충돌은 피할 수가 없어서 처리 방법이 필요합니다. chaining은 같은 버킷에 연결 리스트로 이어 붙이는 방식이고, open addressing은 linear probing처럼 옆 칸을 차례로 보면서 빈 버킷을 찾아 넣는 방식이에요.",
+    "expected_hit": [
+      "해시 함수로 키를 배열 인덱스로 바꿔 바로 접근하므로 평균 O(1)",
+      "서로 다른 키가 같은 인덱스로 가는 충돌은 피할 수 없음",
+      "separate chaining은 같은 버킷에 연결 리스트(또는 트리)로 이어 붙임",
+      "open addressing은 linear probing 등으로 비어 있는 다른 버킷을 찾아 저장"
+    ],
+    "label": "good"
+  },
+  {
+    "concept": "net.tcp-vs-udp",
+    "answer": "TCP는 연결을 먼저 맺고 통신하는 연결 지향이고, UDP는 연결 없이 그냥 보내요. TCP는 패킷이 빠지면 재전송하고 순서도 맞춰 줘서 신뢰성이 있는데 UDP는 그런 게 없습니다. 그래서 보통 TCP가 더 안전하다고 보면 될 것 같아요.",
+    "expected_hit": [
+      "TCP는 연결을 맺고 통신하는 연결 지향, UDP는 연결 설정 없이 데이터그램을 보냄",
+      "TCP는 순서 보장과 재전송으로 신뢰성을 보장하고 UDP는 보장하지 않음"
+    ],
+    "label": "partial"
+  },
+  {
+    "concept": "db.index",
+    "answer": "인덱스가 없으면 테이블 전체를 다 뒤져야 하는데, 인덱스는 컬럼 값을 정렬해서 따로 저장해 두니까 바로 찾을 수 있어요. B+tree는 디스크 I/O랑 leaf 노드, 범위 검색 쪽에서 유리해서 쓴다고 알고 있습니다. 대신 인덱스를 많이 만들면 INSERT나 UPDATE할 때마다 인덱스도 같이 고쳐야 해서 쓰기가 느려지고 공간도 더 차지해요.",
+    "expected_hit": [
+      "인덱스는 컬럼 값을 정렬된 별도 자료구조로 유지해 full scan 없이 빠르게 찾게 함",
+      "INSERT, UPDATE, DELETE 때 인덱스도 갱신해야 해서 쓰기가 느려지고 저장 공간을 차지함"
+    ],
+    "label": "partial"
+  },
+  {
+    "concept": "net.dns",
+    "answer": "DNS는 도메인 이름을 IP 주소로 바꿔 주는 시스템이에요. 로컬 DNS 서버가 루트 네임 서버에 먼저 물어보고, 거기서 .com 같은 TLD 서버 주소를 알려 주면 거기에 다시 묻고, 마지막으로 example.com을 관리하는 authoritative 네임 서버한테서 IP를 받아 옵니다.",
+    "expected_hit": [
+      "DNS는 도메인 이름을 IP 주소로 바꿔 주는 분산 시스템",
+      "로컬 DNS 서버(recursive resolver)가 루트, TLD, authoritative 네임 서버 순으로 차례로 질의"
+    ],
+    "label": "partial"
+  },
+  {
+    "concept": "algo.sort-complexity",
+    "answer": "merge sort는 반씩 나눠서 합치니까 항상 O(n log n)인데, 합칠 때 배열을 하나 더 써서 O(n) 메모리가 들어요. quick sort는 평균은 O(n log n)인데 pivot을 계속 제일 작은 값이나 큰 값으로 잡으면, 예를 들어 이미 정렬된 배열에서 첫 원소를 pivot으로 잡으면 O(n^2)까지 떨어집니다. 그래서 보통 quick sort가 제일 빠르다고들 해요.",
+    "expected_hit": [
+      "merge sort는 항상 O(n log n)이지만 O(n) 추가 메모리가 필요함",
+      "quick sort는 평균 O(n log n)이지만 pivot이 계속 최솟값이나 최댓값으로 잡히면(이미 정렬된 배열 등) O(n^2)"
+    ],
+    "label": "partial"
+  },
+  {
+    "concept": "net.https-tls",
+    "answer": "HTTPS는 HTTP에 TLS를 얹어서 통신 내용을 암호화하는 방식입니다. 핵심은 서버의 공개키예요. TLS handshake에서 클라이언트가 서버 공개키를 받아 오고, 그다음부터는 모든 요청과 응답을 그 공개키로 암호화해서 보냅니다. 개인키는 서버만 가지고 있으니 중간에서 패킷을 가로채도 절대 풀 수 없죠. 이렇게 매 요청마다 비대칭키 암호화를 하기 때문에 HTTPS가 HTTP보다 느린 거고, 그래서 성능이 중요한 내부 API는 HTTP를 쓰는 게 일반적입니다.",
+    "expected_hit": [
+      "HTTPS는 HTTP를 TLS 위에서 보내 전송 데이터를 암호화함"
+    ],
+    "label": "wrong"
+  },
+  {
+    "concept": "db.isolation-levels",
+    "answer": "격리 수준은 READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE 네 단계가 있습니다. READ UNCOMMITTED도 phantom read 정도만 생겨서 실무에서 충분히 쓸 만하고, READ COMMITTED부터는 다른 트랜잭션이 읽는 동안 쓰기가 완전히 막히기 때문에 non-repeatable read가 원천적으로 생기지 않아요. MySQL도 그래서 기본값이 READ COMMITTED입니다. SERIALIZABLE은 이름만 다르지 내부적으로는 READ COMMITTED와 거의 같게 동작해서 성능 차이도 사실상 없습니다.",
+    "expected_hit": [],
+    "label": "wrong"
+  },
+  {
+    "concept": "os.virtual-memory",
+    "answer": "가상 메모리는 하드디스크를 램처럼 쓰는 거예요. 램이 꽉 차면 디스크에 저장해요. paging은 잘 기억이 안 납니다.",
+    "expected_hit": [],
+    "label": "wrong"
+  },
+  {
+    "concept": "ds.stack-queue-heap",
+    "answer": "stack은 먼저 넣은 게 먼저 나오고 queue는 나중에 넣은 게 먼저 나와요. heap은 메모리에서 동적 할당할 때 쓰는 영역이고요.",
+    "expected_hit": [],
+    "label": "wrong"
+  }
+]

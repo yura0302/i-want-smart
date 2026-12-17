@@ -1,0 +1,333 @@
+{
+  "role": "cs-core",
+  "title": "CS 공통",
+  "concepts": [
+    {
+      "id": "net.osi-layers",
+      "title": "OSI 7계층과 TCP/IP 4계층",
+      "question": "OSI 7계층과 TCP/IP 4계층을 설명하고, 네트워크를 계층으로 나누는 이유가 무엇인지 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "OSI 7계층은 물리, 데이터 링크, 네트워크, 전송, 세션, 표현, 응용 순서",
+        "TCP/IP 4계층은 네트워크 액세스, 인터넷, 전송, 응용으로 OSI를 묶은 실제 인터넷 모델",
+        "IP는 네트워크(인터넷) 계층, TCP와 UDP는 전송 계층, HTTP는 응용 계층에 속함",
+        "계층을 나누면 각 계층이 독립적이라 한 계층을 바꿔도 다른 계층에 영향이 적고 문제 위치를 좁히기 쉬움",
+        "송신 측은 계층을 내려가며 헤더를 붙이는 캡슐화를 하고 수신 측은 거꾸로 벗겨냄"
+      ],
+      "misconceptions": [
+        "실제 인터넷은 OSI 7계층 모델 그대로 구현되어 있다",
+        "TCP와 IP는 같은 계층에서 동작한다"
+      ]
+    },
+    {
+      "id": "net.tcp-handshake",
+      "title": "TCP 3-way handshake",
+      "question": "TCP 연결을 맺을 때 3-way handshake가 어떻게 진행되고, 왜 2번이 아니라 3번인지 설명해 보세요.",
+      "prereq": ["net.osi-layers"],
+      "atoms": [
+        "SYN, SYN-ACK, ACK 순서",
+        "양쪽 초기 시퀀스 번호를 서로 확인",
+        "2번이면 서버 쪽 시퀀스 번호 수신을 확인할 수 없음"
+      ],
+      "misconceptions": [
+        "3-way handshake는 상대 서버가 믿을 만한지 인증하는 과정이다",
+        "연결 종료도 3-way handshake로 한다"
+      ]
+    },
+    {
+      "id": "net.tcp-vs-udp",
+      "title": "TCP와 UDP",
+      "question": "TCP와 UDP의 차이를 설명하고, 각각 어떤 상황에서 쓰는지 예를 들어 보세요.",
+      "prereq": ["net.tcp-handshake"],
+      "atoms": [
+        "TCP는 연결을 맺고 통신하는 연결 지향, UDP는 연결 설정 없이 데이터그램을 보냄",
+        "TCP는 순서 보장과 재전송으로 신뢰성을 보장하고 UDP는 보장하지 않음",
+        "TCP는 흐름 제어와 혼잡 제어를 하고 UDP는 하지 않음",
+        "UDP는 헤더가 작고 지연이 적어 실시간 스트리밍, 게임, DNS 조회에 쓰임"
+      ],
+      "misconceptions": [
+        "UDP는 항상 TCP보다 빠르니 성능이 중요하면 무조건 UDP를 쓴다",
+        "UDP 위에서는 신뢰성 있는 통신을 만들 수 없다"
+      ]
+    },
+    {
+      "id": "net.flow-congestion",
+      "title": "TCP 흐름 제어와 혼잡 제어",
+      "question": "TCP의 흐름 제어와 혼잡 제어는 각각 무엇을 막기 위한 것이고, 어떻게 동작하는지 설명해 보세요.",
+      "prereq": ["net.tcp-handshake"],
+      "atoms": [
+        "흐름 제어는 수신자의 버퍼가 넘치지 않도록 송신 속도를 맞추는 것",
+        "수신자가 알려 준 receive window 크기만큼만 ACK 없이 보낼 수 있음 (sliding window)",
+        "혼잡 제어는 네트워크가 막히지 않도록 송신 측이 congestion window를 조절하는 것",
+        "slow start로 congestion window를 지수적으로 늘리다가 임계치 이후 선형으로 늘리고, 손실이 나면 줄임"
+      ],
+      "misconceptions": [
+        "흐름 제어와 혼잡 제어는 같은 것을 부르는 다른 이름이다",
+        "slow start는 전송량을 천천히 선형으로 늘린다"
+      ]
+    },
+    {
+      "id": "net.dns",
+      "title": "DNS 동작 과정",
+      "question": "브라우저에 www.example.com을 입력했을 때 DNS가 IP 주소를 찾아오는 과정을 설명해 보세요.",
+      "prereq": ["net.osi-layers"],
+      "atoms": [
+        "DNS는 도메인 이름을 IP 주소로 바꿔 주는 분산 시스템",
+        "브라우저, OS, hosts 파일 등 로컬 캐시를 먼저 확인",
+        "로컬 DNS 서버(recursive resolver)가 루트, TLD, authoritative 네임 서버 순으로 차례로 질의",
+        "받은 결과는 TTL 동안 캐시되어 다음 조회가 빨라짐",
+        "DNS 조회는 주로 UDP 53번 포트를 사용"
+      ],
+      "misconceptions": [
+        "DNS 서버 하나가 전 세계 모든 도메인의 IP를 가지고 있다",
+        "DNS 레코드를 바꾸면 전 세계에 즉시 반영된다"
+      ]
+    },
+    {
+      "id": "net.https-tls",
+      "title": "HTTP와 HTTPS, TLS handshake",
+      "question": "HTTP와 HTTPS의 차이는 무엇이고, TLS handshake에서 어떤 일이 일어나는지 설명해 보세요.",
+      "prereq": ["net.tcp-handshake"],
+      "atoms": [
+        "HTTPS는 HTTP를 TLS 위에서 보내 전송 데이터를 암호화함",
+        "서버는 CA가 서명한 인증서를 보내고 클라이언트는 이를 검증해 서버 신원을 확인",
+        "handshake에서 비대칭키 방식(또는 ECDHE 같은 키 교환)으로 세션 키를 안전하게 합의",
+        "실제 데이터는 합의한 대칭키로 암호화함 (대칭키가 훨씬 빠르기 때문)"
+      ],
+      "misconceptions": [
+        "HTTPS는 모든 데이터를 서버 공개키로 직접 암호화해서 보낸다",
+        "HTTPS를 쓰면 접속한 도메인 이름까지 완전히 숨겨진다"
+      ]
+    },
+    {
+      "id": "net.url-to-page",
+      "title": "URL 입력부터 화면 표시까지",
+      "question": "브라우저 주소창에 URL을 입력하고 엔터를 누르면 화면이 뜨기까지 어떤 일이 일어나는지 순서대로 설명해 보세요.",
+      "prereq": ["net.dns", "net.https-tls"],
+      "atoms": [
+        "DNS 조회로 도메인의 IP 주소를 얻음",
+        "그 IP와 TCP 연결을 맺고 HTTPS면 TLS handshake를 진행",
+        "HTTP 요청을 보내고 서버가 HTML 등 응답을 돌려줌",
+        "브라우저가 HTML과 CSS를 파싱해 DOM과 CSSOM을 만들고 렌더 트리로 layout과 paint를 거쳐 화면에 그림"
+      ],
+      "misconceptions": [
+        "URL을 입력할 때마다 항상 루트 DNS 서버까지 조회한다",
+        "HTML을 전부 받은 뒤에야 CSS, JS 같은 다른 리소스 요청을 시작한다"
+      ]
+    },
+    {
+      "id": "os.memory-layout",
+      "title": "프로세스 메모리 구조",
+      "question": "프로세스의 메모리 구조(code, data, heap, stack)를 설명하고, 각 영역에 무엇이 저장되는지 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "code 영역에는 실행할 기계어 코드가 저장됨",
+        "data 영역에는 전역 변수와 static 변수가 저장됨",
+        "heap은 런타임에 동적 할당(malloc, new)되는 영역으로 개발자나 GC가 해제함",
+        "stack에는 함수 호출 시 지역 변수, 매개변수, 리턴 주소가 쌓이고 함수가 끝나면 해제됨"
+      ],
+      "misconceptions": [
+        "Java에서 new로 만든 객체는 stack에 저장된다",
+        "재귀 호출이 너무 깊어지면 heap이 부족해져서 에러가 난다"
+      ]
+    },
+    {
+      "id": "os.process-thread",
+      "title": "프로세스와 스레드",
+      "question": "프로세스와 스레드의 차이를 설명하고, 멀티스레드가 멀티프로세스보다 유리한 점과 위험한 점을 말해 보세요.",
+      "prereq": ["os.memory-layout"],
+      "atoms": [
+        "프로세스는 실행 중인 프로그램으로 OS로부터 독립된 메모리 공간을 할당받음",
+        "스레드는 프로세스 안의 실행 단위로 code, data, heap을 공유하고 stack과 레지스터는 각자 가짐",
+        "스레드는 메모리를 공유해 생성과 context switch 비용이 적고 통신이 쉬움",
+        "공유 자원에 동시에 접근하면 race condition이 생기므로 동기화가 필요하고, 한 스레드의 오류가 프로세스 전체를 죽일 수 있음"
+      ],
+      "misconceptions": [
+        "스레드마다 독립된 heap을 가진다",
+        "스레드를 많이 만들수록 항상 성능이 좋아진다"
+      ]
+    },
+    {
+      "id": "os.context-switch",
+      "title": "Context switch",
+      "question": "Context switch가 무엇이고 언제 일어나며, 왜 비용이 드는지 설명해 보세요.",
+      "prereq": ["os.process-thread"],
+      "atoms": [
+        "CPU가 실행 중인 프로세스(스레드)를 바꿀 때 현재 상태를 저장하고 다음 것의 상태를 복원하는 작업",
+        "상태는 PCB에 저장되며 레지스터와 program counter 등이 들어 있음",
+        "time slice 만료(타이머 인터럽트), I/O 대기, 시스템 콜 등으로 발생",
+        "전환하는 동안 실제 작업을 못 하고 캐시와 TLB 효율이 떨어져 비용이 큼",
+        "같은 프로세스의 스레드끼리 전환은 주소 공간이 같아 프로세스 간 전환보다 가벼움"
+      ],
+      "misconceptions": [
+        "멀티코어 CPU에서는 context switch가 일어나지 않는다",
+        "context switch 중에도 CPU는 사용자 코드를 계속 실행한다"
+      ]
+    },
+    {
+      "id": "os.sync-primitives",
+      "title": "Mutex와 Semaphore",
+      "question": "Race condition이 무엇이고, mutex와 semaphore가 각각 어떻게 이를 막는지 차이를 설명해 보세요.",
+      "prereq": ["os.process-thread"],
+      "atoms": [
+        "race condition은 여러 스레드가 공유 자원에 동시에 접근해 실행 순서에 따라 결과가 달라지는 상황",
+        "mutex는 lock을 얻은 스레드 하나만 critical section에 들어가게 하고 lock을 건 스레드만 해제할 수 있음",
+        "semaphore는 카운터 값만큼 동시 접근을 허용하고 wait(P)로 줄이고 signal(V)로 늘림",
+        "binary semaphore는 mutex와 비슷하지만 소유 개념이 없어 다른 스레드가 signal할 수 있음"
+      ],
+      "misconceptions": [
+        "binary semaphore와 mutex는 완전히 같은 것이다",
+        "변수에 volatile만 붙이면 race condition이 해결된다"
+      ]
+    },
+    {
+      "id": "os.deadlock",
+      "title": "Deadlock",
+      "question": "Deadlock이 발생하는 4가지 조건을 말하고, 이를 예방하거나 해결하는 방법을 설명해 보세요.",
+      "prereq": ["os.sync-primitives"],
+      "atoms": [
+        "상호 배제: 자원을 한 번에 하나의 프로세스만 사용할 수 있음",
+        "점유 대기: 자원을 가진 채로 다른 자원을 기다림",
+        "비선점: 다른 프로세스가 가진 자원을 강제로 빼앗을 수 없음",
+        "순환 대기: 프로세스들이 원형으로 서로의 자원을 기다림",
+        "네 조건 중 하나를 깨면 예방됨 (예: 자원 획득 순서를 정해 순환 대기를 없앰)"
+      ],
+      "misconceptions": [
+        "4가지 조건 중 하나만 만족해도 deadlock이 발생한다",
+        "deadlock과 starvation은 같은 말이다"
+      ]
+    },
+    {
+      "id": "os.virtual-memory",
+      "title": "가상 메모리와 paging",
+      "question": "가상 메모리가 무엇이고 paging이 어떻게 동작하는지, page fault가 나면 어떤 일이 일어나는지 설명해 보세요.",
+      "prereq": ["os.memory-layout"],
+      "atoms": [
+        "각 프로세스에 독립된 가상 주소 공간을 주어 물리 메모리보다 큰 메모리를 쓰는 것처럼 보이게 함",
+        "가상 주소 공간을 고정 크기 page로, 물리 메모리를 frame으로 나누고 page table로 매핑함",
+        "필요한 page만 메모리에 올리고, 없는 page에 접근하면 page fault가 나서 OS가 디스크에서 읽어 옴",
+        "메모리가 부족하면 LRU 같은 페이지 교체 알고리즘으로 내보낼 page를 고름"
+      ],
+      "misconceptions": [
+        "가상 메모리는 디스크의 swap 공간 자체를 말한다",
+        "page fault는 프로그램 오류라서 발생하면 프로세스가 종료된다"
+      ]
+    },
+    {
+      "id": "ds.stack-queue-heap",
+      "title": "Stack, Queue, Heap",
+      "question": "Stack, Queue, Heap 자료구조의 특징을 설명하고, 각각 실제로 어디에 쓰이는지 예를 들어 보세요.",
+      "prereq": [],
+      "atoms": [
+        "stack은 LIFO로 함수 호출 스택, 괄호 검사, undo, DFS에 쓰임",
+        "queue는 FIFO로 작업 대기열, BFS, 버퍼에 쓰임",
+        "heap은 완전 이진 트리로 부모가 자식보다 항상 크거나(max heap) 작음(min heap)",
+        "heap은 최댓값(최솟값) 조회가 O(1), 삽입과 삭제가 O(log n)이라 priority queue 구현에 쓰임"
+      ],
+      "misconceptions": [
+        "heap은 이진 탐색 트리처럼 왼쪽 자식이 오른쪽 자식보다 작다",
+        "자료구조 heap과 메모리의 heap 영역은 같은 개념이다"
+      ]
+    },
+    {
+      "id": "ds.hash-table",
+      "title": "Hash table과 해시 충돌",
+      "question": "Hash table이 평균 O(1)에 조회할 수 있는 이유와, 해시 충돌이 났을 때 해결하는 방법을 설명해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "해시 함수로 키를 배열 인덱스로 바꿔 바로 접근하므로 평균 O(1)",
+        "서로 다른 키가 같은 인덱스로 가는 충돌은 피할 수 없음",
+        "separate chaining은 같은 버킷에 연결 리스트(또는 트리)로 이어 붙임",
+        "open addressing은 linear probing 등으로 비어 있는 다른 버킷을 찾아 저장",
+        "load factor가 커지면 배열을 늘리고 rehashing함"
+      ],
+      "misconceptions": [
+        "좋은 해시 함수를 쓰면 충돌이 아예 일어나지 않는다",
+        "hash table은 최악의 경우에도 O(1)을 보장한다"
+      ]
+    },
+    {
+      "id": "algo.sort-complexity",
+      "title": "정렬 알고리즘 시간 복잡도",
+      "question": "대표적인 정렬 알고리즘(quick, merge, heap 등)의 시간 복잡도를 비교하고, quick sort가 최악이 되는 경우는 언제인지 설명해 보세요.",
+      "prereq": ["ds.stack-queue-heap"],
+      "atoms": [
+        "bubble, selection, insertion sort는 평균 O(n^2)",
+        "merge sort는 항상 O(n log n)이지만 O(n) 추가 메모리가 필요함",
+        "heap sort는 항상 O(n log n)이고 추가 메모리가 거의 필요 없음",
+        "quick sort는 평균 O(n log n)이지만 pivot이 계속 최솟값이나 최댓값으로 잡히면(이미 정렬된 배열 등) O(n^2)"
+      ],
+      "misconceptions": [
+        "quick sort는 최악의 경우에도 O(n log n)이다",
+        "시간 복잡도가 같으면 실제 실행 속도도 같다"
+      ]
+    },
+    {
+      "id": "db.index",
+      "title": "DB 인덱스와 B+tree",
+      "question": "DB 인덱스가 무엇이고 왜 B+tree를 주로 쓰는지, 인덱스를 많이 만들면 어떤 문제가 있는지 설명해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "인덱스는 컬럼 값을 정렬된 별도 자료구조로 유지해 full scan 없이 빠르게 찾게 함",
+        "B+tree는 노드 하나에 키가 많아 트리 높이가 낮아서 디스크 I/O가 적음",
+        "B+tree는 데이터를 leaf 노드에만 두고 leaf끼리 연결되어 있어 범위 검색에 유리",
+        "hash 인덱스는 등호 검색은 빠르지만 범위 검색과 정렬에는 쓸 수 없음",
+        "INSERT, UPDATE, DELETE 때 인덱스도 갱신해야 해서 쓰기가 느려지고 저장 공간을 차지함"
+      ],
+      "misconceptions": [
+        "인덱스는 많이 만들수록 항상 빨라진다",
+        "성별처럼 값 종류가 적은 컬럼에도 인덱스를 걸면 효과가 크다"
+      ]
+    },
+    {
+      "id": "db.transaction-acid",
+      "title": "트랜잭션과 ACID",
+      "question": "트랜잭션이 무엇이고, ACID 각각의 의미를 예를 들어 설명해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "Atomicity: 트랜잭션 안의 작업이 모두 반영되거나 모두 취소됨",
+        "Consistency: 트랜잭션 전후로 DB가 제약 조건을 만족하는 일관된 상태를 유지함",
+        "Isolation: 동시에 실행되는 트랜잭션이 서로의 중간 결과에 영향을 주지 않음",
+        "Durability: commit된 결과는 장애가 나도 유지됨"
+      ],
+      "misconceptions": [
+        "ACID의 Consistency는 CAP 정리의 Consistency와 같은 뜻이다",
+        "트랜잭션을 쓰면 동시성 문제가 자동으로 모두 해결된다"
+      ]
+    },
+    {
+      "id": "db.isolation-levels",
+      "title": "트랜잭션 격리 수준",
+      "question": "트랜잭션 격리 수준 네 가지를 설명하고, 각 수준에서 생길 수 있는 이상 현상(dirty read, non-repeatable read, phantom read)을 말해 보세요.",
+      "prereq": ["db.transaction-acid"],
+      "atoms": [
+        "READ UNCOMMITTED는 commit되지 않은 데이터를 읽는 dirty read가 발생",
+        "READ COMMITTED는 dirty read는 막지만 같은 행을 다시 읽을 때 값이 달라지는 non-repeatable read가 발생",
+        "REPEATABLE READ는 같은 행의 재조회 결과는 같지만 범위 조회 시 새 행이 보이는 phantom read가 생길 수 있음",
+        "SERIALIZABLE은 모든 이상 현상을 막지만 동시 처리 성능이 가장 낮음",
+        "격리 수준이 높을수록 일관성은 좋아지지만 lock과 대기가 늘어 성능이 떨어지는 트레이드오프"
+      ],
+      "misconceptions": [
+        "MySQL InnoDB의 기본 격리 수준은 READ COMMITTED다",
+        "격리 수준은 높을수록 좋으니 항상 SERIALIZABLE을 쓰는 게 맞다"
+      ]
+    },
+    {
+      "id": "db.normalization",
+      "title": "정규화와 반정규화",
+      "question": "정규화가 무엇이고 왜 하는지, 1NF, 2NF, 3NF를 설명하고 반정규화는 언제 하는지 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "정규화는 중복을 줄여 삽입, 수정, 삭제 이상(anomaly)을 막기 위해 테이블을 나누는 것",
+        "1NF는 모든 컬럼 값이 더 쪼갤 수 없는 원자값이어야 함",
+        "2NF는 기본키의 일부에만 종속되는 부분 함수 종속을 제거한 것",
+        "3NF는 기본키가 아닌 컬럼을 거쳐 종속되는 이행 함수 종속을 제거한 것",
+        "정규화하면 JOIN이 늘어 조회가 느려질 수 있어 읽기 성능을 위해 반정규화를 함"
+      ],
+      "misconceptions": [
+        "정규화를 하면 조회 성능도 항상 좋아진다",
+        "반정규화는 설계 실수라서 하면 안 된다"
+      ]
+    }
+  ]
+}

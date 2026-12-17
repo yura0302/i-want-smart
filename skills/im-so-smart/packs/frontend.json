@@ -1,0 +1,207 @@
+{
+  "role": "frontend",
+  "title": "프론트엔드",
+  "concepts": [
+    {
+      "id": "fe.event-loop",
+      "title": "Event loop와 microtask, macrotask",
+      "question": "JavaScript는 single thread인데 비동기 작업을 어떻게 처리하는지 event loop 중심으로 설명하고, Promise.then과 setTimeout 콜백 중 무엇이 먼저 실행되는지 이유와 함께 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "setTimeout, 네트워크 요청 같은 비동기 작업 자체는 JS 엔진 밖(Web API, Node.js는 libuv)에서 처리된다",
+        "call stack이 비면 event loop가 queue에서 다음 콜백을 꺼내 실행한다",
+        "Promise.then, queueMicrotask 콜백은 microtask queue에, setTimeout, setInterval 콜백은 macrotask(task) queue에 들어간다",
+        "task 하나가 끝날 때마다 microtask queue를 전부 비운 뒤 다음 macrotask를 실행하므로 Promise.then이 먼저 실행된다",
+        "렌더링은 task 사이에 일어나므로 긴 동기 작업이나 끝없이 이어지는 microtask는 화면을 멈추게 한다"
+      ],
+      "misconceptions": [
+        "setTimeout(fn, 0)은 즉시 실행된다",
+        "Promise 콜백은 별도 스레드에서 병렬로 실행된다"
+      ]
+    },
+    {
+      "id": "fe.closure",
+      "title": "Closure",
+      "question": "closure가 무엇인지 설명하고, 실무에서 closure를 쓰는 예와 closure 때문에 생기는 대표적인 버그를 하나씩 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "함수는 선언될 때의 lexical scope를 기억해서, 외부 함수가 끝난 뒤에도 그 외부 변수에 접근할 수 있다",
+        "closure는 변수의 값을 복사하는 것이 아니라 변수 자체(참조)를 붙잡는다",
+        "private 상태 은닉, 함수 팩토리, debounce처럼 상태를 가진 함수를 만들 때 쓴다",
+        "var로 선언한 반복문 변수를 콜백에서 쓰면 모든 콜백이 같은 변수를 공유하고, let은 반복마다 새 binding을 만들어 이를 피한다"
+      ],
+      "misconceptions": [
+        "closure는 외부 변수의 값을 생성 시점에 복사해 둔다",
+        "closure는 함수 안에서 함수를 return할 때만 생긴다"
+      ]
+    },
+    {
+      "id": "fe.this-binding",
+      "title": "this binding",
+      "question": "JavaScript에서 this가 어떻게 결정되는지 호출 방식별로 설명하고, arrow function의 this는 무엇이 다른지 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "this는 함수가 선언된 위치가 아니라 호출되는 방식에 따라 runtime에 결정된다",
+        "obj.method()로 호출하면 this는 점 앞의 객체이고, 그냥 함수로 호출하면 strict mode에서는 undefined, 아니면 전역 객체다",
+        "call, apply, bind로 this를 명시적으로 지정할 수 있고, new로 호출하면 새로 만들어진 객체가 this가 된다",
+        "arrow function은 자기 this가 없고 선언된 위치의 바깥 scope의 this를 그대로 쓴다",
+        "메서드를 콜백으로 넘기면(setTimeout(obj.method) 등) 일반 함수 호출이 되어 this가 끊어진다"
+      ],
+      "misconceptions": [
+        "this는 항상 그 함수를 정의한 객체를 가리킨다",
+        "arrow function도 bind나 call로 this를 바꿀 수 있다"
+      ]
+    },
+    {
+      "id": "fe.rendering-pipeline",
+      "title": "브라우저 렌더링 파이프라인과 reflow, repaint",
+      "question": "브라우저가 HTML을 받아 화면에 픽셀을 그리기까지의 과정을 설명하고, reflow와 repaint의 차이와 이를 줄이는 방법을 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "HTML을 파싱해 DOM을, CSS를 파싱해 CSSOM을 만들고 둘을 합쳐 render tree를 만든다",
+        "layout 단계에서 각 요소의 위치와 크기를 계산하고, paint와 composite 단계에서 픽셀을 그리고 레이어를 합성한다",
+        "reflow는 크기나 위치가 바뀔 때 layout부터 다시 하는 것이고, repaint는 색처럼 layout에 영향 없는 속성만 다시 그리는 것이다",
+        "transform과 opacity 변경은 composite 단계만 다시 하므로 reflow와 repaint를 피할 수 있다",
+        "offsetHeight 같은 layout 값 읽기와 스타일 쓰기를 번갈아 하면 강제 동기 layout(layout thrashing)이 생기므로 읽기와 쓰기를 모아서 한다"
+      ],
+      "misconceptions": [
+        "repaint가 일어나면 항상 reflow도 일어난다",
+        "CSS는 렌더링을 막지 않고 JS만 렌더링을 막는다"
+      ]
+    },
+    {
+      "id": "fe.cors",
+      "title": "CORS",
+      "question": "CORS가 무엇이고 왜 필요한지, preflight 요청은 언제 어떻게 일어나는지 설명해 보세요.",
+      "prereq": ["net.https-tls"],
+      "atoms": [
+        "Same-Origin Policy는 scheme, host, port가 모두 같아야 같은 origin으로 보고, 다른 origin의 응답을 JS가 읽지 못하게 막는다",
+        "CORS는 서버가 Access-Control-Allow-Origin 같은 응답 헤더로 특정 origin의 접근을 허락하는 방식이다",
+        "검사는 브라우저가 하므로 요청 자체는 서버에 도달할 수 있고, 막히는 것은 JS가 응답을 읽는 것이다",
+        "simple request가 아닌 요청(PUT, DELETE, Content-Type: application/json, 커스텀 헤더 등)은 먼저 OPTIONS preflight로 허용 여부를 확인한다",
+        "쿠키를 함께 보내려면 credentials 설정과 Access-Control-Allow-Credentials: true가 필요하고, 이때 Allow-Origin에 *를 쓸 수 없다"
+      ],
+      "misconceptions": [
+        "CORS는 서버를 공격으로부터 보호하는 서버 측 보안 기능이다",
+        "fetch에 mode: 'no-cors'를 주면 CORS 문제가 해결되어 응답을 읽을 수 있다"
+      ]
+    },
+    {
+      "id": "fe.storage-security",
+      "title": "Web Storage와 cookie, XSS와 CSRF",
+      "question": "localStorage, sessionStorage, cookie의 차이를 설명하고, 인증 토큰을 어디에 저장할지 XSS와 CSRF 관점에서 말해 보세요.",
+      "prereq": ["net.https-tls"],
+      "atoms": [
+        "localStorage는 브라우저를 닫아도 남고 sessionStorage는 탭이 닫히면 사라지며, 둘 다 요청에 자동으로 실리지 않는다",
+        "cookie는 해당 도메인으로 가는 요청마다 브라우저가 자동으로 실어 보낸다",
+        "Web Storage와 HttpOnly가 아닌 cookie는 JS로 읽을 수 있어 XSS가 발생하면 토큰을 탈취당한다",
+        "HttpOnly cookie는 JS로 읽을 수 없어 XSS 탈취를 막지만, 자동 전송 때문에 CSRF에 노출된다",
+        "CSRF는 SameSite 속성이나 CSRF token으로 막는다"
+      ],
+      "misconceptions": [
+        "HttpOnly cookie를 쓰면 XSS 피해를 완전히 막을 수 있다",
+        "localStorage는 같은 사이트의 JS만 접근하니 토큰을 둬도 안전하다"
+      ]
+    },
+    {
+      "id": "fe.react-reconciliation",
+      "title": "React reconciliation과 key",
+      "question": "React가 state 변경 후 실제 DOM을 어떻게 갱신하는지 reconciliation 과정으로 설명하고, 리스트에 key가 왜 필요하며 index를 key로 쓰면 어떤 문제가 생기는지 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "state가 바뀌면 새 element tree(virtual DOM)를 만들어 이전 tree와 비교하고 바뀐 부분만 실제 DOM에 반영한다",
+        "비교는 O(n) heuristic이라 element type이 다르면 하위 tree를 통째로 버리고 새로 만든다",
+        "key는 형제 요소 사이에서 같은 항목을 식별해 재사용, 이동, 삭제를 판단하는 기준이다",
+        "index를 key로 쓰면 중간 삽입, 삭제, 정렬 때 다른 항목이 같은 key를 받아 state나 input 값이 엉뚱한 항목에 남는다"
+      ],
+      "misconceptions": [
+        "virtual DOM은 항상 DOM을 직접 조작하는 것보다 빠르다",
+        "key는 성능 최적화용일 뿐 동작 결과에는 영향이 없다"
+      ]
+    },
+    {
+      "id": "fe.react-rerender",
+      "title": "상태 관리와 re-render 원인",
+      "question": "React 컴포넌트가 re-render되는 원인을 모두 말해 보고, 불필요한 re-render를 줄이는 방법과 전역 상태 관리 방식이 여기에 어떤 영향을 주는지 설명해 보세요.",
+      "prereq": ["fe.react-reconciliation"],
+      "atoms": [
+        "자기 state가 바뀌거나, 부모가 re-render되거나, 구독한 context 값이 바뀌면 re-render된다",
+        "부모가 re-render되면 props가 같아도 자식은 기본적으로 다시 render된다",
+        "state는 Object.is로 비교하므로 객체를 직접 수정하면 re-render가 일어나지 않고 새 객체를 만들어야 한다",
+        "React.memo로 자식을 감싸고 useMemo, useCallback으로 props 참조를 유지하면 자식 render를 건너뛸 수 있다",
+        "Context 값이 바뀌면 그 Context를 쓰는 모든 컴포넌트가 re-render되므로, 자주 바뀌는 전역 상태는 Context를 나누거나 selector로 구독하는 store(Redux, Zustand 등)로 범위를 좁힌다"
+      ],
+      "misconceptions": [
+        "props가 바뀌어야만 자식 컴포넌트가 re-render된다",
+        "re-render가 일어나면 실제 DOM도 매번 다시 그려진다"
+      ]
+    },
+    {
+      "id": "fe.use-effect",
+      "title": "useEffect 생명주기와 cleanup",
+      "question": "useEffect가 언제 실행되고 cleanup 함수는 언제 호출되는지 설명하고, dependency array를 잘못 쓰면 어떤 문제가 생기는지 말해 보세요.",
+      "prereq": ["fe.closure", "fe.react-rerender"],
+      "atoms": [
+        "effect는 render 결과가 화면에 반영(commit)된 뒤에 실행된다",
+        "dependency array의 값이 이전 render와 달라졌을 때만 다시 실행되고, 빈 배열이면 mount 때 한 번만 실행된다",
+        "cleanup은 다음 effect 실행 직전과 unmount 때 호출되어 구독, 타이머, 진행 중인 요청을 정리한다",
+        "effect 안에서 쓰는 값을 dependency에서 빠뜨리면 예전 render의 값을 붙잡는 stale closure 버그가 생긴다",
+        "개발 모드 StrictMode는 mount, cleanup, mount를 한 번 더 실행해 cleanup 누락을 드러낸다"
+      ],
+      "misconceptions": [
+        "useEffect(fn, [])는 개발 모드에서도 절대 두 번 실행되지 않는다",
+        "dependency array는 성능 최적화용이라 값을 빠뜨려도 동작은 같다"
+      ]
+    },
+    {
+      "id": "fe.rendering-strategy",
+      "title": "CSR, SSR, SSG와 hydration",
+      "question": "CSR, SSR, SSG의 차이를 첫 화면이 그려지는 과정 기준으로 설명하고, hydration이 무엇이며 어떤 비용이 있는지 말해 보세요.",
+      "prereq": ["fe.rendering-pipeline"],
+      "atoms": [
+        "CSR은 거의 빈 HTML과 JS를 받아 브라우저에서 화면을 그리므로 첫 화면이 늦고 SEO에 불리하다",
+        "SSR은 요청마다 서버에서 HTML을 만들어 보내므로 첫 화면은 빠르지만 서버 부하와 응답 시간(TTFB)이 늘어난다",
+        "SSG는 build 시점에 HTML을 미리 만들어 CDN에서 내려주므로 빠르지만 자주 바뀌는 데이터에는 맞지 않는다",
+        "hydration은 서버가 만든 HTML에 클라이언트 JS가 event handler와 state를 붙여 상호작용 가능하게 만드는 과정이다",
+        "hydration이 끝나기 전에는 화면이 보여도 클릭이 동작하지 않고, 서버와 클라이언트 렌더 결과가 다르면 hydration mismatch가 난다"
+      ],
+      "misconceptions": [
+        "SSR을 쓰면 클라이언트가 JS를 내려받을 필요가 없다",
+        "SSR은 항상 CSR보다 빠르다"
+      ]
+    },
+    {
+      "id": "fe.code-splitting",
+      "title": "번들링과 code splitting",
+      "question": "번들러가 하는 일과 code splitting이 왜 필요한지 설명하고, tree shaking이 잘 동작하려면 어떤 조건이 필요한지 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "번들러(webpack, Vite 등)는 모듈 의존성 그래프를 따라 여러 파일을 브라우저가 받기 좋은 번들로 묶고 변환, 압축한다",
+        "code splitting은 dynamic import()로 번들을 나눠 첫 화면에 필요한 JS만 먼저 받게 해 초기 로딩을 줄인다",
+        "route 단위나 React.lazy로 무거운 화면과 컴포넌트를 필요할 때 불러온다",
+        "tree shaking은 ES module의 정적 import, export를 분석해 안 쓰는 코드를 빼므로 CommonJS나 side effect가 있는 모듈에서는 잘 되지 않는다"
+      ],
+      "misconceptions": [
+        "code splitting을 하면 전체 다운로드 크기가 줄어든다",
+        "라이브러리에서 함수 하나만 import하면 항상 그 함수만 번들에 들어간다"
+      ]
+    },
+    {
+      "id": "fe.core-web-vitals",
+      "title": "Core Web Vitals",
+      "question": "Core Web Vitals 세 지표가 각각 무엇을 측정하는지 설명하고, 특히 INP와 CLS가 나쁠 때 어떻게 개선하는지 말해 보세요.",
+      "prereq": ["fe.rendering-pipeline", "fe.code-splitting"],
+      "atoms": [
+        "LCP는 viewport에서 가장 큰 콘텐츠가 그려지는 시점으로 로딩 속도를 측정한다",
+        "INP는 클릭, 키 입력부터 다음 화면이 그려질 때까지의 지연으로 반응성을 측정한다",
+        "CLS는 예상치 못한 layout 이동의 누적 점수로 시각적 안정성을 측정한다",
+        "INP는 main thread를 오래 잡는 long task를 쪼개거나 실행할 JS를 줄여 개선한다",
+        "CLS는 이미지, 광고, embed 영역의 크기를 미리 잡아 두고 기존 콘텐츠 위에 요소를 끼워 넣지 않아 개선한다"
+      ],
+      "misconceptions": [
+        "Lighthouse 점수가 높으면 실제 사용자의 Core Web Vitals도 좋다",
+        "반응성 지표는 아직 FID다"
+      ]
+    }
+  ]
+}

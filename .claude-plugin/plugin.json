@@ -1,0 +1,18 @@
+{
+  "name": "im-so-smart",
+  "version": "0.1.0",
+  "description": "CS와 직무 기본기를 내가 안다고 믿는 만큼 실제로 설명할 수 있는지, 확신도와 채점된 설명의 차이를 재고 착각부터 복습시킵니다.",
+  "author": {
+    "name": "yura0302"
+  },
+  "homepage": "https://github.com/yura0302/i-want-smart",
+  "repository": "https://github.com/yura0302/i-want-smart",
+  "license": "MIT",
+  "keywords": [
+    "metacognition",
+    "interview",
+    "cs",
+    "study",
+    "korean"
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "role": "backend",
+  "title": "백엔드",
+  "concepts": [
+    {
+      "id": "api.rest-design",
+      "title": "REST API 설계",
+      "question": "REST API를 설계할 때 지키는 원칙을 설명하고, 좋은 URI와 HTTP 메서드, 상태 코드 사용 예를 들어 보세요.",
+      "prereq": [],
+      "atoms": [
+        "URI는 동사 대신 명사로 자원을 표현함 (예: /users/1)",
+        "행위는 HTTP 메서드로 표현함 (GET 조회, POST 생성, PUT/PATCH 수정, DELETE 삭제)",
+        "결과는 알맞은 상태 코드로 알림 (201 생성, 400 잘못된 요청, 401/403 인증과 권한, 404 없음, 500 서버 오류)",
+        "각 요청은 처리에 필요한 정보를 모두 담고 서버는 클라이언트 상태를 저장하지 않음 (stateless)"
+      ],
+      "misconceptions": [
+        "JSON을 주고받는 HTTP API면 모두 RESTful이다",
+        "모든 응답을 200으로 주고 body에 에러 코드를 넣는 것이 REST 방식이다"
+      ]
+    },
+    {
+      "id": "api.idempotency",
+      "title": "멱등성",
+      "question": "멱등성(idempotency)이 무엇이고 어떤 HTTP 메서드가 멱등한지, 결제 API처럼 POST 요청을 안전하게 재시도하려면 어떻게 해야 하는지 설명해 보세요.",
+      "prereq": ["api.rest-design"],
+      "atoms": [
+        "같은 요청을 여러 번 보내도 서버 상태가 한 번 보낸 것과 같으면 멱등함",
+        "GET, PUT, DELETE는 멱등하고 POST는 멱등하지 않음",
+        "타임아웃 뒤 재시도하면 같은 요청이 두 번 처리될 수 있어 멱등성이 필요함",
+        "클라이언트가 Idempotency-Key를 보내고 서버가 키별 처리 결과를 저장해 중복 요청에는 같은 결과를 돌려줌"
+      ],
+      "misconceptions": [
+        "멱등하다는 것은 매번 같은 응답 본문을 돌려준다는 뜻이다",
+        "DELETE는 두 번째 호출에 404가 나므로 멱등하지 않다"
+      ]
+    },
+    {
+      "id": "api.pagination",
+      "title": "API 페이지네이션",
+      "question": "목록 API에서 offset 기반 페이지네이션과 cursor 기반 페이지네이션의 차이를 설명하고, 데이터가 많을 때 어떤 것을 쓰는지 말해 보세요.",
+      "prereq": ["api.rest-design"],
+      "atoms": [
+        "offset 방식은 LIMIT과 OFFSET으로 원하는 페이지 번호로 바로 이동할 수 있어 구현이 쉬움",
+        "offset이 커지면 DB가 앞의 행을 모두 읽고 버려야 해서 느려짐",
+        "조회 도중 데이터가 추가되거나 삭제되면 offset 방식은 항목이 중복되거나 빠짐",
+        "cursor 방식은 마지막으로 본 항목의 정렬 키 이후를 인덱스로 조회해 깊은 페이지도 일정하게 빠름"
+      ],
+      "misconceptions": [
+        "OFFSET 10000은 DB가 10000번째 행으로 바로 건너뛰므로 느리지 않다",
+        "cursor 방식에서도 원하는 페이지 번호로 바로 이동할 수 있다"
+      ]
+    },
+    {
+      "id": "auth.session-vs-jwt",
+      "title": "세션 인증과 JWT",
+      "question": "세션 기반 인증과 JWT 기반 인증의 차이를 설명하고, 각각의 장단점과 JWT를 강제로 만료시키기 어려운 이유를 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "세션 방식은 서버가 세션 저장소에 로그인 상태를 저장하고 클라이언트는 session ID만 cookie로 가짐",
+        "JWT는 사용자 정보(claim)와 서명이 담긴 토큰을 클라이언트가 가지고, 서버는 서명만 검증함",
+        "JWT payload는 Base64URL 인코딩일 뿐 암호화가 아니라 누구나 읽을 수 있음",
+        "JWT는 발급 후 서버가 무효화하기 어려워 access token 만료를 짧게 하고 refresh token이나 blacklist로 보완함",
+        "세션은 서버를 여러 대로 늘리면 Redis 같은 공유 세션 저장소가 필요하지만 즉시 로그아웃이 쉬움"
+      ],
+      "misconceptions": [
+        "JWT는 암호화되어 있어서 내용을 볼 수 없다",
+        "JWT를 쓰면 서버에 아무 상태도 없어도 로그아웃을 바로 처리할 수 있다"
+      ]
+    },
+    {
+      "id": "db.n-plus-one",
+      "title": "N+1 쿼리 문제",
+      "question": "ORM을 쓸 때 N+1 문제가 무엇이고 왜 생기며, 어떻게 해결하는지 설명해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "목록을 가져오는 쿼리 1번 뒤에 각 항목의 연관 데이터를 가져오려고 N번 추가 쿼리가 나가는 문제",
+        "연관 관계를 lazy loading으로 두고 루프에서 접근할 때 발생함",
+        "fetch join(JOIN)으로 연관 데이터를 한 번에 가져와 해결",
+        "batch size 설정이나 IN 절로 연관 데이터를 묶어서 조회해 해결"
+      ],
+      "misconceptions": [
+        "FetchType을 EAGER로 바꾸면 N+1 문제가 해결된다",
+        "N+1은 쿼리 하나가 느린 문제라 인덱스를 추가하면 해결된다"
+      ]
+    },
+    {
+      "id": "db.connection-pool",
+      "title": "Connection pool",
+      "question": "DB connection pool을 왜 쓰는지, pool 크기를 너무 작게 또는 너무 크게 잡으면 어떤 문제가 생기는지 설명해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "DB 연결을 새로 맺는 데는 TCP 연결과 인증 비용이 커서 미리 만든 연결을 재사용함",
+        "요청은 pool에서 연결을 빌려 쓰고 끝나면 닫지 않고 반납함",
+        "pool이 너무 작으면 연결을 기다리는 대기와 timeout이 생김",
+        "pool이 너무 크면 DB의 연결 수와 자원 경쟁이 늘어 오히려 느려짐"
+      ],
+      "misconceptions": [
+        "pool 크기는 클수록 처리량이 계속 늘어난다",
+        "connection pool을 쓰면 쿼리 자체의 실행 속도가 빨라진다"
+      ]
+    },
+    {
+      "id": "db.optimistic-pessimistic-lock",
+      "title": "낙관적 락과 비관적 락",
+      "question": "재고 차감처럼 여러 요청이 같은 데이터를 동시에 수정할 때, 낙관적 락과 비관적 락은 어떻게 다르고 각각 언제 쓰는지 설명해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "비관적 락은 충돌을 가정하고 읽을 때 SELECT ... FOR UPDATE 등으로 DB lock을 걸어 다른 트랜잭션을 막음",
+        "낙관적 락은 lock 없이 읽고, 수정할 때 version 컬럼을 비교해 그사이 바뀌었으면 실패시킴",
+        "낙관적 락은 충돌 시 애플리케이션이 재시도나 에러 처리를 해야 함",
+        "충돌이 잦으면 비관적 락, 드물면 낙관적 락이 유리함"
+      ],
+      "misconceptions": [
+        "낙관적 락을 쓰면 동시 수정이 일어나도 모든 요청이 성공한다",
+        "애플리케이션 코드에 synchronized를 걸면 서버가 여러 대여도 동시성 문제가 해결된다"
+      ]
+    },
+    {
+      "id": "cache.strategy",
+      "title": "캐시 전략과 무효화",
+      "question": "캐시를 도입할 때 쓰는 대표적인 전략(cache-aside, write-through 등)을 설명하고, 캐시와 DB 데이터가 어긋나지 않게 무효화하는 방법을 말해 보세요.",
+      "prereq": [],
+      "atoms": [
+        "cache-aside는 캐시를 먼저 보고 없으면(miss) DB에서 읽어 캐시에 넣음",
+        "write-through는 쓰기 때 캐시와 DB를 함께 갱신해 일관성이 높지만 쓰기가 느려짐",
+        "TTL로 만료시키거나 데이터가 바뀔 때 해당 캐시 키를 삭제해 무효화함",
+        "많은 키가 한꺼번에 만료되면 요청이 DB로 몰리는 cache stampede가 생겨 만료 시간 분산이나 lock으로 막음"
+      ],
+      "misconceptions": [
+        "캐시에 넣어 두면 DB와 항상 같은 데이터가 보장된다",
+        "자주 바뀌는 데이터일수록 캐시 효과가 크다"
+      ]
+    },
+    {
+      "id": "arch.horizontal-scaling",
+      "title": "수평 확장과 stateless",
+      "question": "트래픽이 늘어 서버를 여러 대로 늘리려면(scale-out) 애플리케이션이 어떤 조건을 갖춰야 하는지, scale-up과 비교해 설명해 보세요.",
+      "prereq": ["auth.session-vs-jwt"],
+      "atoms": [
+        "scale-up은 한 서버의 사양을 올리는 것으로 한계가 있고, scale-out은 서버 대수를 늘리는 것",
+        "scale-out하려면 서버가 stateless여서 어느 서버로 요청이 가도 같은 결과를 내야 함",
+        "세션이나 업로드 파일 같은 상태는 Redis, DB, 객체 스토리지 같은 외부 저장소로 뺌",
+        "load balancer가 여러 서버에 요청을 나누고 health check로 죽은 서버를 뺌"
+      ],
+      "misconceptions": [
+        "sticky session을 쓰면 서버에 상태를 둬도 확장과 장애 대응에 아무 문제가 없다",
+        "애플리케이션 서버를 늘리면 DB 병목도 함께 해결된다"
+      ]
+    },
+    {
+      "id": "db.replication-sharding",
+      "title": "Replication과 Sharding",
+      "question": "DB replication과 sharding의 차이를 설명하고, 각각 어떤 문제를 해결하며 어떤 단점이 있는지 말해 보세요.",
+      "prereq": ["arch.horizontal-scaling"],
+      "atoms": [
+        "replication은 같은 데이터를 여러 DB에 복제해 primary는 쓰기, replica는 읽기를 나눠 처리함",
+        "비동기 replication은 replication lag 때문에 방금 쓴 데이터가 replica에서 안 보일 수 있음",
+        "sharding은 shard key 기준으로 데이터를 여러 DB에 나눠 저장해 쓰기와 저장 용량을 분산함",
+        "sharding은 shard를 넘나드는 JOIN과 트랜잭션이 어렵고 shard key를 잘못 고르면 한 shard에 부하가 몰림"
+      ],
+      "misconceptions": [
+        "replication을 하면 쓰기 성능도 서버 수만큼 늘어난다",
+        "replication을 해 두면 따로 백업할 필요가 없다"
+      ]
+    },
+    {
+      "id": "mq.delivery-guarantee",
+      "title": "메시지 큐 전달 보장",
+      "question": "메시지 큐의 at-most-once, at-least-once, exactly-once 전달 보장 차이를 설명하고, 실무에서 중복 메시지를 어떻게 처리하는지 말해 보세요.",
+      "prereq": ["api.idempotency"],
+      "atoms": [
+        "at-most-once는 메시지가 유실될 수 있지만 중복되지 않음",
+        "at-least-once는 ack를 받을 때까지 다시 보내 유실은 없지만 중복이 생길 수 있음",
+        "exactly-once는 끝에서 끝까지 보장하기 어려워 보통 at-least-once에 consumer 멱등 처리를 더해 구현함",
+        "consumer는 처리한 메시지 ID를 저장해 이미 처리한 메시지는 건너뜀"
+      ],
+      "misconceptions": [
+        "Kafka를 쓰면 별도 처리 없이도 모든 메시지가 정확히 한 번만 처리된다",
+        "메시지 큐는 언제나 보낸 순서대로 전달을 보장한다"
+      ]
+    },
+    {
+      "id": "api.rate-limiting",
+      "title": "Rate limiting",
+      "question": "API에 rate limiting을 적용하는 이유와 대표적인 알고리즘(token bucket, fixed window 등)을 설명하고, 서버가 여러 대일 때 어떻게 구현하는지 말해 보세요.",
+      "prereq": ["arch.horizontal-scaling"],
+      "atoms": [
+        "과도한 요청이나 남용으로부터 서버를 보호하고 사용자 간 자원을 공정하게 나누려고 요청 수를 제한함",
+        "token bucket은 일정 속도로 토큰을 채우고 요청마다 토큰을 써서 순간적인 burst를 어느 정도 허용함",
+        "fixed window는 구현이 쉽지만 윈도우 경계에서 한도의 최대 2배 요청이 몰릴 수 있음",
+        "서버가 여러 대면 Redis 같은 공유 저장소에 카운터를 두고 원자적 연산으로 셈",
+        "한도를 넘으면 429 Too Many Requests로 응답함"
+      ],
+      "misconceptions": [
+        "카운터를 각 서버 메모리에 두어도 서버가 여러 대일 때 전체 한도가 지켜진다",
+        "rate limiting만 있으면 DDoS 공격을 완전히 막을 수 있다"
+      ]
+    }
+  ]
+}
